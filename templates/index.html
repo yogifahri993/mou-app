@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DokLegal – Perjanjian Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--blue:#1a4fa0;--gold:#c9a84c;--cream:#faf8f3;--white:#ffffff;--gray:#6b7280;--border:#e5e0d5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);}
+nav{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;}
+.logo{font-family:'Playfair Display',serif;font-size:20px;color:white;}.logo span{color:var(--gold);}
+.nav-badge{font-size:11px;background:rgba(201,168,76,0.15);color:#f0d98a;padding:4px 12px;border-radius:20px;border:1px solid rgba(201,168,76,0.3);}
+.hero{background:var(--navy);padding:48px 24px 64px;text-align:center;}
+.hero h1{font-family:'Playfair Display',serif;font-size:32px;color:white;margin-bottom:10px;}
+.hero h1 em{color:var(--gold);font-style:normal;}
+.hero p{font-size:14px;color:rgba(255,255,255,0.6);max-width:480px;margin:0 auto;}
+.steps-bar{background:white;border-bottom:1px solid var(--border);display:flex;position:sticky;top:0;z-index:90;}
+.step-tab{flex:1;padding:13px 8px;text-align:center;font-size:12px;font-weight:500;color:var(--gray);border-bottom:3px solid transparent;transition:all 0.2s;}
+.step-tab.active{color:var(--blue);border-bottom-color:var(--gold);}
+.step-tab.done{color:#16a34a;}
+.step-tab .num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#e5e7eb;color:var(--gray);font-size:11px;margin-right:5px;font-weight:600;}
+.step-tab.active .num{background:var(--blue);color:white;}
+.step-tab.done .num{background:#16a34a;color:white;}
+.container{max-width:740px;margin:0 auto;padding:28px 16px 60px;}
+.page{display:none;animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.card{background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(10,22,40,0.07);}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.icon{width:30px;height:30px;background:#eef3fb;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.row.full{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:4px;}
+label{font-size:11px;font-weight:500;color:var(--gray);}
+.opt{font-size:10px;color:#9ca3af;margin-left:3px;}
+input,textarea{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--navy);outline:none;transition:border 0.2s;width:100%;}
+input:focus,textarea:focus{border-color:var(--blue);background:white;}
+textarea{resize:vertical;min-height:85px;}
+.legal-box{background:#eef3fb;border:1px solid #c5d8f4;border-left:4px solid var(--blue);border-radius:8px;padding:13px 15px;margin-bottom:16px;font-size:12px;color:#1e3a6e;line-height:1.7;}
+.legal-box strong{display:block;font-size:13px;margin-bottom:3px;}
+.warn-box{background:#fff9ec;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:8px;padding:13px 15px;margin-bottom:16px;font-size:12px;color:#78350f;line-height:1.7;}
+.warn-box strong{display:block;font-size:13px;margin-bottom:3px;}
+canvas{border:1.5px dashed var(--border);border-radius:8px;width:100%;height:120px;cursor:crosshair;background:var(--cream);display:block;touch-action:none;}
+.sig-actions{display:flex;gap:8px;margin-top:6px;}
+.btn-clear{font-size:11px;color:var(--gray);background:none;border:1px solid var(--border);border-radius:6px;padding:4px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:var(--navy);color:white;border:none;border-radius:8px;padding:13px 24px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:background 0.2s;width:100%;}
+.btn-primary:hover{background:var(--blue);}
+.btn-primary:disabled{background:#9ca3af;cursor:not-allowed;}
+.btn-back{background:none;border:1px solid var(--border);color:var(--gray);border-radius:8px;padding:12px 20px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-right:10px;}
+.btn-row{display:flex;align-items:center;margin-top:8px;}
+.btn-row .btn-primary{flex:1;}
+.preview-doc{background:white;border:1px solid var(--border);border-radius:8px;padding:24px;font-size:12px;line-height:1.8;color:var(--navy);}
+.preview-doc h3{font-family:'Playfair Display',serif;font-size:14px;text-align:center;margin-bottom:4px;}
+.preview-doc .sub{text-align:center;font-size:11px;color:var(--gray);margin-bottom:14px;}
+.preview-doc hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.preview-doc .pasal{font-weight:600;margin:10px 0 3px;}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;}
+.ph-box{border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:11px;}
+.ph-box .ph-label{font-weight:600;font-size:12px;margin-bottom:5px;color:var(--blue);}
+.success-card{text-align:center;background:white;border:1px solid var(--border);border-radius:16px;padding:44px 28px;box-shadow:0 4px 24px rgba(10,22,40,0.10);}
+.success-icon{width:68px;height:68px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:30px;}
+.success-card h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:8px;}
+.success-card p{font-size:13px;color:var(--gray);margin-bottom:5px;line-height:1.6;}
+.nomor-box{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:13px 18px;margin:18px auto;max-width:360px;}
+.nomor-box .nlabel{font-size:11px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;}
+.nomor-box .nomor{font-family:'Playfair Display',serif;font-size:19px;color:var(--navy);margin-top:3px;}
+.info-list{text-align:left;max-width:360px;margin:14px auto;}
+.info-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--gray);padding:6px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.btn-download{display:inline-block;margin-top:22px;background:var(--gold);color:var(--navy);text-decoration:none;border-radius:8px;padding:12px 28px;font-weight:600;font-size:14px;}
+@media(max-width:560px){.row{grid-template-columns:1fr;}.ph-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Dok<span>Legal</span></div>
+  <div class="nav-badge">✦ Sah UU ITE</div>
+</nav>
+<div class="hero">
+  <h1>Perjanjian Resmi,<br><em>Tanpa Tatap Muka</em></h1>
+  <p>Buat & tandatangani MoU secara online. Sah secara hukum, PDF otomatis tersimpan.</p>
+</div>
+<div class="steps-bar">
+  <div class="step-tab active" id="tab1"><span class="num">1</span>Para Pihak</div>
+  <div class="step-tab" id="tab2"><span class="num">2</span>Isi MoU</div>
+  <div class="step-tab" id="tab3"><span class="num">3</span>Preview</div>
+  <div class="step-tab" id="tab4"><span class="num">4</span>Tanda Tangan</div>
+</div>
+<div class="container">
+
+  <!-- STEP 1 -->
+  <div class="page active" id="page1">
+    <div class="legal-box"><strong>📋 Keabsahan Hukum</strong>Dokumen ini sah berdasarkan <b>UU ITE No.11/2008</b> & <b>UU No.19/2016</b>. Identitas bersifat opsional — nama dan email sudah cukup.</div>
+    <div class="card">
+      <div class="card-title"><div class="icon">👤</div>Pihak Pertama</div>
+      <div class="row"><div class="field"><label>Nama / Instansi *</label><input id="nama1" placeholder="PT. Maju Bersama"></div><div class="field"><label>Jabatan *</label><input id="jabatan1" placeholder="Direktur Utama"></div></div>
+      <div class="row"><div class="field"><label>Email *</label><input id="email1" type="email" placeholder="direktur@perusahaan.com"></div><div class="field"><label>No. Identitas<span class="opt">(opsional)</span></label><input id="identitas1" placeholder="NIK / NPWP / Akta"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon">👤</div>Pihak Kedua</div>
+      <div class="row"><div class="field"><label>Nama / Instansi *</label><input id="nama2" placeholder="CV. Karya Nusantara"></div><div class="field"><label>Jabatan *</label><input id="jabatan2" placeholder="Pimpinan"></div></div>
+      <div class="row"><div class="field"><label>Email *</label><input id="email2" type="email" placeholder="pimpinan@mitra.com"></div><div class="field"><label>No. Identitas<span class="opt">(opsional)</span></label><input id="identitas2" placeholder="NIK / NPWP / Akta"></div></div>
+    </div>
+    <button class="btn-primary" onclick="goTo(2)">Lanjut: Isi Perjanjian →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="page" id="page2">
+    <div class="card">
+      <div class="card-title"><div class="icon">📄</div>Isi Perjanjian</div>
+      <div class="row full"><div class="field"><label>Judul Perjanjian *</label><input id="judul" placeholder="MoU Kerjasama Pengembangan Perangkat Lunak"></div></div>
+      <div class="row full"><div class="field"><label>Tujuan Kerjasama *</label><textarea id="tujuan" placeholder="Jelaskan tujuan kerjasama secara singkat dan jelas..."></textarea></div></div>
+      <div class="row full"><div class="field"><label>Ruang Lingkup *</label><textarea id="ruang_lingkup" placeholder="Deskripsikan cakupan pekerjaan atau kerjasama..."></textarea></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon">⚖️</div>Kewajiban Para Pihak</div>
+      <div class="row full"><div class="field"><label>Kewajiban Pihak Pertama *</label><textarea id="kewajiban1" placeholder="Misalnya: Menyediakan anggaran, memberikan data yang dibutuhkan..."></textarea></div></div>
+      <div class="row full"><div class="field"><label>Kewajiban Pihak Kedua *</label><textarea id="kewajiban2" placeholder="Misalnya: Mengerjakan proyek sesuai spesifikasi, melaporkan progres..."></textarea></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon">📅</div>Jangka Waktu</div>
+      <div class="row"><div class="field"><label>Tanggal Mulai *</label><input id="tanggal_mulai" type="date"></div><div class="field"><label>Tanggal Berakhir *</label><input id="tanggal_selesai" type="date"></div></div>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goTo(1)">← Kembali</button><button class="btn-primary" onclick="goTo(3)">Lanjut: Preview →</button></div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="page" id="page3">
+    <div class="card">
+      <div class="card-title"><div class="icon">👁</div>Preview Dokumen MoU</div>
+      <div class="preview-doc" id="preview-content"></div>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goTo(2)">← Kembali</button><button class="btn-primary" onclick="goTo(4)">Lanjut: Tanda Tangan →</button></div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="page" id="page4">
+    <div class="legal-box"><strong>✍️ Tanda Tangan Elektronik</strong>Dengan menggambar tanda tangan, Anda menyetujui seluruh isi perjanjian. Sah berdasarkan UU ITE.</div>
+    <div class="card">
+      <div class="card-title"><div class="icon">✍️</div>Tanda Tangan Pihak Pertama</div>
+      <p style="font-size:12px;color:var(--gray);margin-bottom:8px;" id="label-ttd1"></p>
+      <canvas id="sig1"></canvas>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig('sig1')">Hapus & Ulangi</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon">✍️</div>Tanda Tangan Pihak Kedua</div>
+      <p style="font-size:12px;color:var(--gray);margin-bottom:8px;" id="label-ttd2"></p>
+      <canvas id="sig2"></canvas>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig('sig2')">Hapus & Ulangi</button></div>
+    </div>
+    <div class="warn-box"><strong>⚠️ Persetujuan Final</strong>Dengan menekan tombol di bawah, kedua pihak menyatakan telah membaca, memahami, dan menyetujui seluruh isi perjanjian ini.</div>
+    <div class="btn-row"><button class="btn-back" onclick="goTo(3)">← Kembali</button><button class="btn-primary" id="btn-submit" onclick="submitMou()">✦ Buat & Simpan MoU</button></div>
+  </div>
+
+  <!-- SUKSES -->
+  <div class="page" id="page-success">
+    <div class="success-card">
+      <div class="success-icon">✅</div>
+      <h2>MoU Berhasil Dibuat!</h2>
+      <p>Dokumen telah ditandatangani dan tersimpan.</p>
+      <div class="nomor-box"><div class="nlabel">Nomor Dokumen</div><div class="nomor" id="result-nomor">—</div></div>
+      <div class="info-list">
+        <div class="info-row"><span>📄</span><span>PDF tersimpan di folder pdfs/</span></div>
+        <div class="info-row"><span>🕐</span><span id="result-waktu">—</span></div>
+        <div class="info-row"><span>🔒</span><span>Sah berdasarkan UU ITE No.11/2008</span></div>
+        <div class="info-row"><span>🌐</span><span>IP & timestamp tersimpan sebagai bukti hukum</span></div>
+      </div>
+      <a id="btn-dl" href="#" class="btn-download">⬇ Download PDF MoU</a>
+    </div>
+  </div>
+
+</div>
+<script>
+let currentPage=1;
+function v(id){return(document.getElementById(id)?.value||'').trim();}
+function goTo(n){
+  if(n>currentPage&&!validate(currentPage))return;
+  if(n===3)buildPreview();
+  if(n===4){document.getElementById('label-ttd1').textContent='Tanda tangan untuk: '+v('nama1');document.getElementById('label-ttd2').textContent='Tanda tangan untuk: '+v('nama2');}
+  document.getElementById('page'+currentPage)?.classList.remove('active');
+  document.getElementById('page-success')?.classList.remove('active');
+  const t=document.getElementById('page'+n);
+  if(t)t.classList.add('active');
+  for(let i=1;i<=4;i++){const tab=document.getElementById('tab'+i);tab.className='step-tab';if(i<n)tab.classList.add('done');if(i===n)tab.classList.add('active');}
+  currentPage=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function validate(step){
+  const checks={1:['nama1','jabatan1','email1','nama2','jabatan2','email2'],2:['judul','tujuan','ruang_lingkup','kewajiban1','kewajiban2','tanggal_mulai','tanggal_selesai'],3:[]};
+  for(const f of(checks[step]||[])){
+    const el=document.getElementById(f);
+    if(!el||!el.value.trim()){el?.focus();alert('Harap lengkapi semua field wajib (*)');return false;}
+  }
+  return true;
+}
+function buildPreview(){
+  const now=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('preview-content').innerHTML=`
+    <h3>MEMORANDUM OF UNDERSTANDING</h3><p class="sub">Dibuat pada ${now}</p><hr>
+    <div class="ph-grid">
+      <div class="ph-box"><div class="ph-label">Pihak Pertama</div><b>${v('nama1')}</b><br>${v('jabatan1')}<br>${v('email1')}${v('identitas1')?'<br>'+v('identitas1'):''}</div>
+      <div class="ph-box"><div class="ph-label">Pihak Kedua</div><b>${v('nama2')}</b><br>${v('jabatan2')}<br>${v('email2')}${v('identitas2')?'<br>'+v('identitas2'):''}</div>
+    </div><hr>
+    <div class="pasal">Pasal 1 – Tujuan Kerjasama</div><p>${v('tujuan')}</p>
+    <div class="pasal">Pasal 2 – Ruang Lingkup</div><p>${v('ruang_lingkup')}</p>
+    <div class="pasal">Pasal 3 – Kewajiban Para Pihak</div>
+    <p><b>Pihak Pertama:</b> ${v('kewajiban1')}</p><p><b>Pihak Kedua:</b> ${v('kewajiban2')}</p>
+    <div class="pasal">Pasal 4 – Jangka Waktu</div><p>Berlaku mulai <b>${v('tanggal_mulai')}</b> s/d <b>${v('tanggal_selesai')}</b>.</p>
+    <div class="pasal">Pasal 5 – Penyelesaian Sengketa</div><p>Perselisihan diselesaikan secara musyawarah. Jika tidak tercapai, melalui Pengadilan Negeri yang berwenang.</p>
+    <hr><p style="font-size:10px;color:#9ca3af;text-align:center;">Sah berdasarkan UU ITE No.11/2008 & UU No.19/2016</p>`;
+}
+function initCanvas(id){
+  const c=document.getElementById(id),ctx=c.getContext('2d');
+  const resize=()=>{const r=c.getBoundingClientRect();c.width=r.width||340;c.height=120;};
+  resize(); window.addEventListener('resize',resize);
+  let drawing=false,lx=0,ly=0;
+  function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)};}
+  function start(e){e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;}
+  function draw(e){if(!drawing)return;e.preventDefault();const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#0a1628';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.stroke();lx=p.x;ly=p.y;}
+  function stop(){drawing=false;}
+  c.addEventListener('mousedown',start);c.addEventListener('mousemove',draw);c.addEventListener('mouseup',stop);c.addEventListener('mouseleave',stop);
+  c.addEventListener('touchstart',start,{passive:false});c.addEventListener('touchmove',draw,{passive:false});c.addEventListener('touchend',stop);
+}
+function clearSig(id){const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height);}
+function isSigEmpty(id){const c=document.getElementById(id);return!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v!==0);}
+initCanvas('sig1');initCanvas('sig2');
+async function submitMou(){
+  if(isSigEmpty('sig1')||isSigEmpty('sig2')){alert('Kedua pihak harus menggambar tanda tangan terlebih dahulu.');return;}
+  const btn=document.getElementById('btn-submit');
+  btn.disabled=true;btn.textContent='⏳ Memproses...';
+  const payload={
+    nama1:v('nama1'),jabatan1:v('jabatan1'),email1:v('email1'),identitas1:v('identitas1'),
+    nama2:v('nama2'),jabatan2:v('jabatan2'),email2:v('email2'),identitas2:v('identitas2'),
+    judul:v('judul'),tujuan:v('tujuan'),ruang_lingkup:v('ruang_lingkup'),
+    kewajiban1:v('kewajiban1'),kewajiban2:v('kewajiban2'),
+    tanggal_mulai:v('tanggal_mulai'),tanggal_selesai:v('tanggal_selesai'),
+    ttd1:document.getElementById('sig1').toDataURL(),
+    ttd2:document.getElementById('sig2').toDataURL(),
+  };
+  try{
+    const res=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(data.ok){
+      document.getElementById('result-nomor').textContent=data.nomor;
+      document.getElementById('result-waktu').textContent='Ditandatangani: '+data.waktu;
+      document.getElementById('btn-dl').href='/download/'+data.id;
+      document.getElementById('page4').classList.remove('active');
+      document.getElementById('page-success').classList.add('active');
+      for(let i=1;i<=4;i++)document.getElementById('tab'+i).className='step-tab done';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }else throw new Error();
+  }catch{alert('Terjadi kesalahan. Coba lagi.');btn.disabled=false;btn.textContent='✦ Buat & Simpan MoU';}
+}
+</script>
+</body>
+</html>
